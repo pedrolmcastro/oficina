@@ -25,13 +25,13 @@ public final class Id implements Comparable<Id> {
         final var variante = valor.variant();
 
         if (variante != 2) {
-            return new Resultado.Erro<>(new Erro.VarianteInvalida(variante));
+            return new Resultado.Erro<>(new Erro.Variante(variante));
         }
 
         final var versao = valor.version();
 
         if (versao != 7) {
-            return new Resultado.Erro<>(new Erro.VersaoInvalida(versao));
+            return new Resultado.Erro<>(new Erro.Versao(versao));
         }
 
         return new Resultado.Ok<>(new Id(valor));
@@ -39,7 +39,7 @@ public final class Id implements Comparable<Id> {
 
     public static Resultado<Id, Erro> de(final String valor) {
         if (!REGEX.matcher(valor).matches()) {
-            return new Resultado.Erro<>(new Erro.FormatoInvalido());
+            return new Resultado.Erro<>(new Erro.Formatacao());
         }
 
         return de(UUID.fromString(valor));
@@ -73,12 +73,12 @@ public final class Id implements Comparable<Id> {
         return this.valor.toString();
     }
 
-    public static final class Fabrica {
-        public static final Fabrica PADRAO = new Fabrica(Clock.systemUTC());
+    public static final class Factory {
+        public static final Factory DEFAULT = new Factory(Clock.systemUTC());
 
         private final Clock relogio;
 
-        public Fabrica(final Clock relogio) {
+        public Factory(final Clock relogio) {
             this.relogio = relogio;
         }
 
@@ -88,10 +88,10 @@ public final class Id implements Comparable<Id> {
     }
 
     public static sealed interface Erro {
-        public static record FormatoInvalido() implements Erro {}
+        public static record Formatacao() implements Erro {}
 
-        public static record VarianteInvalida(int variante) implements Erro {}
+        public static record Variante(int variante) implements Erro {}
 
-        public static record VersaoInvalida(int versao) implements Erro {}
+        public static record Versao(int versao) implements Erro {}
     }
 }

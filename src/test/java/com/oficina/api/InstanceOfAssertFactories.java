@@ -5,8 +5,8 @@ import org.assertj.core.api.InstanceOfAssertFactory;
 import org.assertj.core.api.ObjectAssert;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public final class ResultadoInstanceOfAssertFactory {
-    private ResultadoInstanceOfAssertFactory() {}
+public final class InstanceOfAssertFactories {
+    private InstanceOfAssertFactories() {}
 
     @SuppressWarnings(value = { "rawtypes", "unchecked" })
     public static <E> InstanceOfAssertFactory<Resultado.Erro, ObjectAssert<Resultado.Erro<?, E>>> erro(
