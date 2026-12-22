@@ -1,5 +1,6 @@
 package com.oficina.api;
 
+import com.oficina.api.comum.util.Ou;
 import com.oficina.api.comum.util.Resultado;
 import org.assertj.core.api.InstanceOfAssertFactory;
 import org.assertj.core.api.ObjectAssert;
@@ -23,6 +24,24 @@ public final class InstanceOfAssertFactories {
         return new InstanceOfAssertFactory<>(Resultado.Ok.class, ok -> {
             assertThat(ok.valor()).isInstanceOf(tipo);
             return assertThat(ok);
+        });
+    }
+
+    @SuppressWarnings(value = { "rawtypes", "unchecked" })
+    public static <T> InstanceOfAssertFactory<Ou.Primeiro, ObjectAssert<Ou.Primeiro<T, ?>>> primeiro(
+        final Class<T> tipo
+    ) {
+        return new InstanceOfAssertFactory<>(Ou.Primeiro.class, primeiro -> {
+            assertThat(primeiro.valor()).isInstanceOf(tipo);
+            return assertThat(primeiro);
+        });
+    }
+
+    @SuppressWarnings(value = { "rawtypes", "unchecked" })
+    public static <U> InstanceOfAssertFactory<Ou.Segundo, ObjectAssert<Ou.Segundo<?, U>>> segundo(final Class<U> tipo) {
+        return new InstanceOfAssertFactory<>(Ou.Segundo.class, segundo -> {
+            assertThat(segundo.valor()).isInstanceOf(tipo);
+            return assertThat(segundo);
         });
     }
 }
