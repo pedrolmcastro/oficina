@@ -1,10 +1,46 @@
 package com.oficina.api.comum.util;
 
+import java.util.function.Function;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import static com.oficina.api.InstanceOfAssertFactories.ok;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.type;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 public final class ResultadoTest {
+    @Nested
+    public final class Encadear {
+        @Test
+        void deveRejeitarPrimeiroErro() {
+            final Function<Object, Resultado<Object, Boolean>> transformacao = mock();
+            assertThat(new Resultado.Erro<>(1).encadear(transformacao))
+                .asInstanceOf(type(Resultado.Erro.class))
+                .extracting(erro -> erro.valor())
+                .isInstanceOf(Ou.Primeiro.class);
+            verify(transformacao, never()).apply(any());
+        }
+
+        @Test
+        void deveRejeitarSegundoErro() {
+            assertThat(new Resultado.Ok<>(0).encadear(_ -> new Resultado.Erro<>(1)))
+                .asInstanceOf(type(Resultado.Erro.class))
+                .extracting(erro -> erro.valor())
+                .isInstanceOf(Ou.Segundo.class);
+        }
+
+        @Test
+        void deveTransformarOk() {
+            assertThat(new Resultado.Ok<>(0).encadear(valor -> new Resultado.Ok<>(valor + 1)))
+                .asInstanceOf(ok(Integer.class))
+                .extracting(ok -> ok.valor())
+                .isEqualTo(1);
+        }
+    }
+
     @Nested
     public final class Erro {
         @Nested
@@ -19,8 +55,7 @@ public final class ResultadoTest {
             @Test
             void deveSerDiferenteDoSeuValor() {
                 final Object valor = 1;
-                final var resultado = new Resultado.Erro<>(valor);
-                assertThat(resultado).isNotEqualTo(valor);
+                assertThat(new Resultado.Erro<>(valor)).isNotEqualTo(valor);
             }
 
             @Test
@@ -47,8 +82,7 @@ public final class ResultadoTest {
             @Test
             void deveSerDiferenteDoSeuValor() {
                 final Object valor = 1;
-                final var resultado = new Resultado.Ok<>(valor);
-                assertThat(resultado).isNotEqualTo(valor);
+                assertThat(new Resultado.Ok<>(valor)).isNotEqualTo(valor);
             }
 
             @Test
