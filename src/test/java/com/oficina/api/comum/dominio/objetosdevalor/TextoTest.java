@@ -9,8 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import static com.oficina.api.Factories.texto;
-import static com.oficina.api.ResultadoInstanceOfAssertFactory.erro;
-import static com.oficina.api.ResultadoInstanceOfAssertFactory.ok;
+import static com.oficina.api.InstanceOfAssertFactories.erro;
+import static com.oficina.api.InstanceOfAssertFactories.ok;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 
@@ -31,7 +31,7 @@ public final class TextoTest {
         void deveRejeitarCodePointNaoAtribuido(final int codePoint) {
             assertThat(Texto.de(Character.toString(codePoint)))
                 .asInstanceOf(erro(Texto.Erro.CodePointNaoAtribuido.class))
-                .extracting(erro -> erro.valor().valor())
+                .extracting(erro -> erro.valor().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -110,7 +110,7 @@ public final class TextoTest {
         void deveRejeitarCodePointNaoAtribuido(final int codePoint) {
             assertThat(Texto.normalizar(Character.toString(codePoint)))
                 .asInstanceOf(erro(Texto.Erro.CodePointNaoAtribuido.class))
-                .extracting(erro -> erro.valor().valor())
+                .extracting(erro -> erro.valor().codePoint())
                 .isEqualTo(codePoint);
         }
 

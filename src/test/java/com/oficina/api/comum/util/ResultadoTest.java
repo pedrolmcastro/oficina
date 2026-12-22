@@ -17,7 +17,7 @@ public final class ResultadoTest {
             }
 
             @Test
-            void deveSerDiferenteDoValor() {
+            void deveSerDiferenteDoSeuValor() {
                 final Object valor = 1;
                 final var resultado = new Resultado.Erro<>(valor);
                 assertThat(resultado).isNotEqualTo(valor);
@@ -45,7 +45,7 @@ public final class ResultadoTest {
             }
 
             @Test
-            void deveSerDiferenteDoValor() {
+            void deveSerDiferenteDoSeuValor() {
                 final Object valor = 1;
                 final var resultado = new Resultado.Ok<>(valor);
                 assertThat(resultado).isNotEqualTo(valor);

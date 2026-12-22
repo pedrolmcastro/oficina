@@ -78,7 +78,7 @@ public final class Texto implements Comparable<Texto> {
     }
 
     public static sealed interface Erro {
-        public static record CodePointNaoAtribuido(int valor) implements Erro {}
+        public static record CodePointNaoAtribuido(int codePoint) implements Erro {}
 
         public static record Encoding() implements Erro {}
 

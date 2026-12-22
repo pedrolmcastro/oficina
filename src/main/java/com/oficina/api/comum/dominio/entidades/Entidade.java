@@ -8,7 +8,7 @@ public abstract class Entidade {
     private final Id id;
 
     protected Entidade() {
-        this(Id.Fabrica.PADRAO.criar());
+        this(Id.Factory.DEFAULT.criar());
     }
 
     protected Entidade(final Id id) {
