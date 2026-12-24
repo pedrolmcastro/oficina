@@ -10,10 +10,6 @@ import com.oficina.api.comum.util.Resultado;
 public final class Nome implements Comparable<Nome> {
     private final Texto texto;
 
-    public Nome(final Nome outro) {
-        this(outro.texto);
-    }
-
     private Nome(final Texto texto) {
         this.texto = texto;
     }

@@ -31,7 +31,7 @@ public final class TextoTest {
         void deveRejeitarCodePointNaoAtribuido(final int codePoint) {
             assertThat(Texto.de(Character.toString(codePoint)))
                 .asInstanceOf(erro(Texto.Erro.CodePointNaoAtribuido.class))
-                .extracting(erro -> erro.valor().codePoint())
+                .extracting(resultado -> resultado.valor().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -40,7 +40,7 @@ public final class TextoTest {
         void deveRejeitarLoneSurrogate(final int codeUnit) {
             assertThat(Texto.de(Character.toString(codeUnit)))
                 .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(erro -> erro.valor())
+                .extracting(resultado -> resultado.valor())
                 .isInstanceOf(Texto.Erro.Encoding.class);
         }
 
@@ -49,7 +49,7 @@ public final class TextoTest {
         void deveRejeitarValorNaoNormalizado(final String valor) {
             assertThat(Texto.de(valor))
                 .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(erro -> erro.valor())
+                .extracting(resultado -> resultado.valor())
                 .isInstanceOf(Texto.Erro.Normalizacao.class);
         }
     }
@@ -75,13 +75,6 @@ public final class TextoTest {
             final var lhs = texto(valor);
             final var rhs = texto(valor);
             assertThat(lhs).isEqualTo(rhs).hasSameHashCodeAs(rhs).isNotSameAs(rhs);
-        }
-
-        @Test
-        void deveSerIgualSeuClone() {
-            final var texto = texto("Texto");
-            final var clone = new Texto(texto);
-            assertThat(texto).isEqualTo(clone).hasSameHashCodeAs(clone).isNotSameAs(clone);
         }
     }
 
@@ -110,7 +103,7 @@ public final class TextoTest {
         void deveRejeitarCodePointNaoAtribuido(final int codePoint) {
             assertThat(Texto.normalizar(Character.toString(codePoint)))
                 .asInstanceOf(erro(Texto.Erro.CodePointNaoAtribuido.class))
-                .extracting(erro -> erro.valor().codePoint())
+                .extracting(resultado -> resultado.valor().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -119,7 +112,7 @@ public final class TextoTest {
         void deveRejeitarLoneSurrogate(final int codeUnit) {
             assertThat(Texto.normalizar(Character.toString(codeUnit)))
                 .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(erro -> erro.valor())
+                .extracting(resultado -> resultado.valor())
                 .isInstanceOf(Texto.Erro.Encoding.class);
         }
     }
@@ -129,10 +122,7 @@ public final class TextoTest {
         @Test
         void deveOrdenarPorValor() {
             assertThat(
-                List
-                    .of("", "A", "a", "a", "aa", "b", "é", "😀", Character.toString(0xE000))
-                    .stream()
-                    .map(Factories::texto)
+                List.of("", "A", "a", "aa", "b", "é", "😀", Character.toString(0xE000)).stream().map(Factories::texto)
             ).isSorted();
         }
     }

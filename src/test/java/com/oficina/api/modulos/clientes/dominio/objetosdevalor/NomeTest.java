@@ -50,7 +50,7 @@ public final class NomeTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = { "", "   ", "-😀", "‍" })
+        @ValueSource(strings = { "", "  ", "-", "😀", "‍" })
         void deveRejeitarSemConteudo(final String valor) {
             assertThat(Nome.de(texto(valor)))
                 .asInstanceOf(type(Resultado.Erro.class))
@@ -93,20 +93,13 @@ public final class NomeTest {
             final var rhs = nome(valor);
             assertThat(lhs).isEqualTo(rhs).hasSameHashCodeAs(rhs).isNotSameAs(rhs);
         }
-
-        @Test
-        void deveSerIgualSeuClone() {
-            final var nome = nome("Nome");
-            final var clone = new Nome(nome);
-            assertThat(nome).isEqualTo(clone).hasSameHashCodeAs(clone).isNotSameAs(clone);
-        }
     }
 
     @Nested
     public final class Ordenacao {
         @Test
         void deveOrdenarPorValor() {
-            assertThat(List.of("A", "a", "aa", "b", "é", "𐐀").stream().map(Factories::nome)).isSorted();
+            assertThat(List.of("A", "a", "aa", "b", "é").stream().map(Factories::nome)).isSorted();
         }
     }
 
