@@ -8,8 +8,6 @@ import com.oficina.api.comum.util.Resultado;
 @CheckReturnValue
 public final class Texto implements Comparable<Texto> {
     private static final UnicodeSet NAO_ATRIBUIDOS = new UnicodeSet("[:Unassigned:]").freeze();
-    private static final Normalizer2 NORMALIZADOR = Normalizer2.getNFCInstance();
-    private static final UnicodeSet SURROGATES = new UnicodeSet("[:Surrogate:]").freeze();
 
     private final String valor;
 
@@ -22,11 +20,11 @@ public final class Texto implements Comparable<Texto> {
     }
 
     public static Resultado<Texto, Erro> de(final String valor) {
-        if (SURROGATES.containsSome(valor)) {
+        if (Erro.Encoding.SURROGATES.containsSome(valor)) {
             return new Resultado.Erro<>(new Erro.Encoding());
         }
 
-        if (!NORMALIZADOR.isNormalized(valor)) {
+        if (!Erro.Normalizacao.NORMALIZADOR.isNormalized(valor)) {
             return new Resultado.Erro<>(new Erro.Normalizacao());
         }
 
@@ -42,7 +40,7 @@ public final class Texto implements Comparable<Texto> {
     }
 
     public static Resultado<Texto, Erro> normalizar(final String valor) {
-        return de(NORMALIZADOR.normalize(valor));
+        return de(Erro.Normalizacao.NORMALIZADOR.normalize(valor));
     }
 
     @Override
@@ -69,19 +67,19 @@ public final class Texto implements Comparable<Texto> {
         return this.valor;
     }
 
-    public int tamanhoCodePoints() {
+    public int tamanho() {
         return this.valor.codePointCount(0, this.valor.length());
-    }
-
-    public int tamanhoCodeUnits() {
-        return this.valor.length();
     }
 
     public static sealed interface Erro {
         public static record CodePointNaoAtribuido(int codePoint) implements Erro {}
 
-        public static record Encoding() implements Erro {}
+        public static record Encoding() implements Erro {
+            private static final UnicodeSet SURROGATES = new UnicodeSet("[:Cs:]").freeze();
+        }
 
-        public static record Normalizacao() implements Erro {}
+        public static record Normalizacao() implements Erro {
+            private static final Normalizer2 NORMALIZADOR = Normalizer2.getNFCInstance();
+        }
     }
 }

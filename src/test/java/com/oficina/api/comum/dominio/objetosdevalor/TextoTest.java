@@ -138,42 +138,22 @@ public final class TextoTest {
     }
 
     @Nested
-    public final class TamanhoCodePoints {
+    public final class Tamanho {
         @ParameterizedTest
         @ValueSource(strings = { "a", "é", "€" })
         void deveContarBMP(final String valor) {
-            assertThat(texto(valor).tamanhoCodePoints()).isOne();
+            assertThat(texto(valor).tamanho()).isOne();
         }
 
         @ParameterizedTest
         @ValueSource(strings = { "😀", "𐐀" })
         void deveContarSurrogatePair(final String valor) {
-            assertThat(texto(valor).tamanhoCodePoints()).isOne();
+            assertThat(texto(valor).tamanho()).isOne();
         }
 
         @Test
         void deveContarVazio() {
-            assertThat(texto("").tamanhoCodePoints()).isZero();
-        }
-    }
-
-    @Nested
-    public final class TamanhoCodeUnits {
-        @ParameterizedTest
-        @ValueSource(strings = { "a", "é", "€" })
-        void deveContarBMP(final String valor) {
-            assertThat(texto(valor).tamanhoCodeUnits()).isOne();
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = { "😀", "𐐀" })
-        void deveContarSurrogatePair(final String valor) {
-            assertThat(texto(valor).tamanhoCodeUnits()).isEqualTo(2);
-        }
-
-        @Test
-        void deveContarVazio() {
-            assertThat(texto("").tamanhoCodeUnits()).isZero();
+            assertThat(texto("").tamanho()).isZero();
         }
     }
 
