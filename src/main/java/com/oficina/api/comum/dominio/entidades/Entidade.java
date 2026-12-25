@@ -4,7 +4,7 @@ import com.google.errorprone.annotations.CheckReturnValue;
 import com.oficina.api.comum.dominio.objetosdevalor.Id;
 
 @CheckReturnValue
-public abstract class Entidade {
+public abstract class Entidade implements EntidadeReadOnly {
     private final Id id;
 
     protected Entidade() {
@@ -15,6 +15,7 @@ public abstract class Entidade {
         this.id = id;
     }
 
+    @Override
     public final Id id() {
         return this.id;
     }
