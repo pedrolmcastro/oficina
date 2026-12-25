@@ -20,7 +20,7 @@ public final class DocumentoTest {
         void deveAceitarValorValido(final String valor) {
             assertThat(Documento.de(valor))
                 .asInstanceOf(ok(Documento.class))
-                .extracting(resultado -> resultado.valor())
+                .extracting(resultado -> resultado.get())
                 .isEqualTo(documento(valor));
         }
 
@@ -36,7 +36,7 @@ public final class DocumentoTest {
                     )
             )
                 .asInstanceOf(erro(Documento.Erro.CodePoint.class))
-                .extracting(resultado -> resultado.valor().codePoint())
+                .extracting(resultado -> resultado.getLeft().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -45,7 +45,7 @@ public final class DocumentoTest {
         void deveRejeitarDigitosIguais(final String valor) {
             assertThat(Documento.de(valor))
                 .asInstanceOf(erro(Documento.Erro.DigitosIguais.class))
-                .extracting(resultado -> resultado.valor())
+                .extracting(resultado -> resultado.getLeft())
                 .isEqualTo(new Documento.Erro.DigitosIguais());
         }
 
@@ -54,7 +54,7 @@ public final class DocumentoTest {
         void deveRejeitarPrimeiroDigitoVerificadorInvalido(final String valor, final int esperado, final int recebido) {
             assertThat(Documento.de(valor))
                 .asInstanceOf(erro(Documento.Erro.DigitoVerificador.Primeiro.class))
-                .extracting(resultado -> resultado.valor())
+                .extracting(resultado -> resultado.getLeft())
                 .satisfies(erro -> {
                     assertThat(erro.esperado()).isEqualTo(esperado);
                     assertThat(erro.recebido()).isEqualTo(recebido);
@@ -66,7 +66,7 @@ public final class DocumentoTest {
         void deveRejeitarSegundoDigitoVerificadorInvalido(final String valor, final int esperado, final int recebido) {
             assertThat(Documento.de(valor))
                 .asInstanceOf(erro(Documento.Erro.DigitoVerificador.Segundo.class))
-                .extracting(resultado -> resultado.valor())
+                .extracting(resultado -> resultado.getLeft())
                 .satisfies(erro -> {
                     assertThat(erro.esperado()).isEqualTo(esperado);
                     assertThat(erro.recebido()).isEqualTo(recebido);
@@ -78,7 +78,7 @@ public final class DocumentoTest {
         void deveRejeitarTamanhoInvalido(final String valor) {
             assertThat(Documento.de(valor))
                 .asInstanceOf(erro(Documento.Erro.Tamanho.class))
-                .extracting(resultado -> resultado.valor().tamanho())
+                .extracting(resultado -> resultado.getLeft().tamanho())
                 .isEqualTo(valor.length());
         }
     }

@@ -1,7 +1,7 @@
 package com.oficina.api.comum.dominio.objetosdevalor;
 
 import com.oficina.api.Factories;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ public final class TextoTest {
         void deveAceitarValorValido(final String valor) {
             assertThat(Texto.de(valor))
                 .asInstanceOf(ok(Texto.class))
-                .extracting(resultado -> resultado.valor().valor())
+                .extracting(resultado -> resultado.get().valor())
                 .isEqualTo(valor);
         }
 
@@ -31,7 +31,7 @@ public final class TextoTest {
         void deveRejeitarCodePointNaoAtribuido(final int codePoint) {
             assertThat(Texto.de(Character.toString(codePoint)))
                 .asInstanceOf(erro(Texto.Erro.CodePointNaoAtribuido.class))
-                .extracting(resultado -> resultado.valor().codePoint())
+                .extracting(resultado -> resultado.getLeft().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -39,8 +39,8 @@ public final class TextoTest {
         @ValueSource(ints = { 0xD800, 0xDBFF, 0xDC00, 0xDFFF })
         void deveRejeitarLoneSurrogate(final int codeUnit) {
             assertThat(Texto.de(Character.toString(codeUnit)))
-                .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(resultado -> resultado.valor())
+                .asInstanceOf(type(Either.Left.class))
+                .extracting(resultado -> resultado.getLeft())
                 .isInstanceOf(Texto.Erro.Encoding.class);
         }
 
@@ -48,8 +48,8 @@ public final class TextoTest {
         @ValueSource(strings = { "é", "x̧́", "가", "Å" })
         void deveRejeitarValorNaoNormalizado(final String valor) {
             assertThat(Texto.de(valor))
-                .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(resultado -> resultado.valor())
+                .asInstanceOf(type(Either.Left.class))
+                .extracting(resultado -> resultado.getLeft())
                 .isInstanceOf(Texto.Erro.Normalizacao.class);
         }
     }
@@ -85,7 +85,7 @@ public final class TextoTest {
         void deveAceitarValorNaoNormalizado(final String valor, final String esperado) {
             assertThat(Texto.normalizar(valor))
                 .asInstanceOf(ok(Texto.class))
-                .extracting(resultado -> resultado.valor().valor())
+                .extracting(resultado -> resultado.get().valor())
                 .isEqualTo(esperado);
         }
 
@@ -94,7 +94,7 @@ public final class TextoTest {
         void deveAceitarValorNormalizado(final String valor) {
             assertThat(Texto.normalizar(valor))
                 .asInstanceOf(ok(Texto.class))
-                .extracting(resultado -> resultado.valor().valor())
+                .extracting(resultado -> resultado.get().valor())
                 .isEqualTo(valor);
         }
 
@@ -103,7 +103,7 @@ public final class TextoTest {
         void deveRejeitarCodePointNaoAtribuido(final int codePoint) {
             assertThat(Texto.normalizar(Character.toString(codePoint)))
                 .asInstanceOf(erro(Texto.Erro.CodePointNaoAtribuido.class))
-                .extracting(resultado -> resultado.valor().codePoint())
+                .extracting(resultado -> resultado.getLeft().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -111,8 +111,8 @@ public final class TextoTest {
         @ValueSource(ints = { 0xD800, 0xDBFF, 0xDC00, 0xDFFF })
         void deveRejeitarLoneSurrogate(final int codeUnit) {
             assertThat(Texto.normalizar(Character.toString(codeUnit)))
-                .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(resultado -> resultado.valor())
+                .asInstanceOf(type(Either.Left.class))
+                .extracting(resultado -> resultado.getLeft())
                 .isInstanceOf(Texto.Erro.Encoding.class);
         }
     }

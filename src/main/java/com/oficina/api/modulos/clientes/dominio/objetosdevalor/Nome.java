@@ -4,8 +4,7 @@ import com.google.errorprone.annotations.CheckReturnValue;
 import com.ibm.icu.text.UnicodeSet;
 import com.oficina.api.comum.dominio.objetosdevalor.Texto;
 import com.oficina.api.comum.util.Constantes;
-import com.oficina.api.comum.util.Ou;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 
 @CheckReturnValue
 public final class Nome implements Comparable<Nome> {
@@ -15,14 +14,14 @@ public final class Nome implements Comparable<Nome> {
         this.texto = texto;
     }
 
-    public static Resultado<Nome, Erro> de(final Texto texto) {
+    public static Either<Erro, Nome> de(final Texto texto) {
         final var valor = texto.valor();
 
         {
             final var tamanho = texto.tamanho();
 
             if (tamanho > Erro.MuitoLongo.MAXIMO) {
-                return new Resultado.Erro<>(new Erro.MuitoLongo(tamanho));
+                return Either.left(new Erro.MuitoLongo(tamanho));
             }
         }
 
@@ -30,19 +29,20 @@ public final class Nome implements Comparable<Nome> {
             final var indice = Erro.CodePointProibido.PERMITIDOS.span(valor, UnicodeSet.SpanCondition.CONTAINED);
 
             if (indice < valor.length()) {
-                return new Resultado.Erro<>(new Erro.CodePointProibido(valor.codePointAt(indice)));
+                return Either.left(new Erro.CodePointProibido(valor.codePointAt(indice)));
             }
         }
 
         if (!Erro.SemConteudo.REQUERIDOS.containsSome(valor)) {
-            return new Resultado.Erro<>(new Erro.SemConteudo());
+            return Either.left(new Erro.SemConteudo());
         }
 
-        return new Resultado.Ok<>(new Nome(texto));
+        return Either.right(new Nome(texto));
     }
 
-    public static Resultado<Nome, Ou<Texto.Erro, Erro>> de(final String valor) {
-        return Texto.de(valor).encadear(Nome::de);
+    public static Either<Either<Texto.Erro, Erro>, Nome> de(final String valor) {
+        final var resultado = Texto.de(valor).<Either<Texto.Erro, Erro>>mapLeft(Either::left);
+        return resultado.flatMap(texto -> Nome.de(texto).mapLeft(Either::right));
     }
 
     @Override

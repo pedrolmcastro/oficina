@@ -1,7 +1,7 @@
 package com.oficina.api.comum.dominio.objetosdevalor;
 
 import com.google.errorprone.annotations.CheckReturnValue;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 import java.time.Clock;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -14,12 +14,12 @@ public final class Id implements Comparable<Id> {
         this.valor = valor;
     }
 
-    public static Resultado<Id, Erro> de(final UUID valor) {
+    public static Either<Erro, Id> de(final UUID valor) {
         {
             final var variante = valor.variant();
 
             if (variante != Erro.Variante.ESPERADA) {
-                return new Resultado.Erro<>(new Erro.Variante(variante));
+                return Either.left(new Erro.Variante(variante));
             }
         }
 
@@ -27,16 +27,16 @@ public final class Id implements Comparable<Id> {
             final var versao = valor.version();
 
             if (versao != Erro.Versao.ESPERADA) {
-                return new Resultado.Erro<>(new Erro.Versao(versao));
+                return Either.left(new Erro.Versao(versao));
             }
         }
 
-        return new Resultado.Ok<>(new Id(valor));
+        return Either.right(new Id(valor));
     }
 
-    public static Resultado<Id, Erro> de(final String valor) {
+    public static Either<Erro, Id> de(final String valor) {
         if (!Erro.Formatacao.REGEX.matcher(valor).matches()) {
-            return new Resultado.Erro<>(new Erro.Formatacao());
+            return Either.left(new Erro.Formatacao());
         }
 
         return de(UUID.fromString(valor));
