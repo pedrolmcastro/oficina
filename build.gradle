@@ -112,6 +112,7 @@ dependencies {
     implementation 'io.vavr:vavr:1.0.1'
     implementation 'com.ibm.icu:icu4j:78.3'
     implementation 'org.apache.commons:commons-lang3:3.21.0'
+    implementation 'commons-validator:commons-validator:1.11.0'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     implementation 'org.springframework.boot:spring-boot-starter'
