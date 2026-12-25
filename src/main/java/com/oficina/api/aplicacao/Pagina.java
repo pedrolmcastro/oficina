@@ -40,14 +40,7 @@ public record Pagina<T>(
         final Function<? super T, UUID> cursor
     ) {
         final var temProximaPagina = encontrados.size() > limite.valor();
-        final var itens = temProximaPagina
-            ? encontrados.subList(0, limite.valor())
-            : encontrados;
-        return new Pagina<>(
-            itens,
-            temProximaPagina
-                ? cursor.apply(itens.getLast())
-                : null
-        );
+        final var itens = temProximaPagina ? encontrados.subList(0, limite.valor()) : encontrados;
+        return new Pagina<>(itens, temProximaPagina ? cursor.apply(itens.getLast()) : null);
     }
 }

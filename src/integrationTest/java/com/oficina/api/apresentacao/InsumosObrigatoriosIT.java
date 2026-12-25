@@ -145,9 +145,7 @@ class InsumosObrigatoriosIT extends ApiIntegrationTest {
     @ValueSource(booleans = { true, false })
     void deveRejeitarInsumoInexistenteOuExcluido(final boolean excluir) {
         final var servico = criarServico("Revisão");
-        final var insumoId = excluir
-            ? criarInsumo("Óleo").id()
-            : UUID.randomUUID();
+        final var insumoId = excluir ? criarInsumo("Óleo").id() : UUID.randomUUID();
         if (excluir) {
             validar(requisicao().delete("/insumos/{id}", insumoId), 204);
         }
@@ -160,9 +158,7 @@ class InsumosObrigatoriosIT extends ApiIntegrationTest {
     @ValueSource(booleans = { true, false })
     void deveRejeitarOperacoesEmServicoInexistenteOuExcluido(final boolean excluir) {
         final var insumo = criarInsumo("Óleo");
-        final var servicoId = excluir
-            ? criarServico("Revisão").id()
-            : UUID.randomUUID();
+        final var servicoId = excluir ? criarServico("Revisão").id() : UUID.randomUUID();
         if (excluir) {
             validar(associar(servicoId, insumo.id()), 201);
             validar(requisicao().delete("/servicos/{id}", servicoId), 204);

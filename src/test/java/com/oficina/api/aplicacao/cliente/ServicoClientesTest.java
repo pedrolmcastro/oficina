@@ -59,14 +59,7 @@ class ServicoClientesTest {
         when(this.repositorio.buscar(cliente.id(), LockModeType.PESSIMISTIC_WRITE)).thenReturn(Optional.of(cliente));
 
         final var atualizado = this.servico
-            .atualizar(
-                cliente.id(),
-                nome == null
-                    ? null
-                    : new Nome(new TextoNormalizado(nome)),
-                email,
-                documento
-            );
+            .atualizar(cliente.id(), nome == null ? null : new Nome(new TextoNormalizado(nome)), email, documento);
 
         assertThat(atualizado.id()).isEqualTo(cliente.id());
         assertThat(atualizado.nome().texto().valor()).isEqualTo(nomeEsperado);

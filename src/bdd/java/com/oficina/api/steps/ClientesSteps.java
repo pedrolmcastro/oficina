@@ -42,12 +42,7 @@ public class ClientesSteps {
 
     @Given("que o cliente possui uma OS em {string}")
     public void prepararOrdem(final String status) {
-        this.ordens
-            .prepararStatus(
-                "entregue".equals(status)
-                    ? "aguardando-retirada"
-                    : status
-            );
+        this.ordens.prepararStatus("entregue".equals(status) ? "aguardando-retirada" : status);
         if ("entregue".equals(status)) {
             this.ordens.prepararRetirada();
         }

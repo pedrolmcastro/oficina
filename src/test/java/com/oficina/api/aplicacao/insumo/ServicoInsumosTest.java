@@ -53,12 +53,8 @@ class ServicoInsumosTest {
         final var atualizado = this.servico
             .atualizar(
                 insumo.id(),
-                nome == null
-                    ? null
-                    : new Nome(new TextoNormalizado(nome)),
-                preco == null
-                    ? null
-                    : new PrecoVenda(new Preco(preco))
+                nome == null ? null : new Nome(new TextoNormalizado(nome)),
+                preco == null ? null : new PrecoVenda(new Preco(preco))
             );
         assertThat(atualizado.id()).isEqualTo(insumo.id());
         assertThat(atualizado.nome().texto().valor()).isEqualTo(nomeEsperado);

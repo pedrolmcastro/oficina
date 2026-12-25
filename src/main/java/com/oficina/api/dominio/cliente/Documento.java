@@ -55,9 +55,7 @@ public sealed interface Documento {
 
             final var resto = soma % 11;
 
-            return resto < 2
-                ? 0
-                : (11 - resto);
+            return resto < 2 ? 0 : (11 - resto);
         }
     }
 
@@ -93,16 +91,12 @@ public sealed interface Documento {
 
             for (var i = tamanho - 1; i >= 0; i--) {
                 soma += (valor.charAt(i) - '0') * peso;
-                peso = peso == 9
-                    ? 2
-                    : (peso + 1);
+                peso = peso == 9 ? 2 : (peso + 1);
             }
 
             final var resto = soma % 11;
 
-            return resto < 2
-                ? 0
-                : (11 - resto);
+            return resto < 2 ? 0 : (11 - resto);
         }
     }
 }

@@ -23,9 +23,7 @@ public class HttpSteps {
     public RequestSpecification requisicao() {
         final var requisicao = RestAssured.given().port(this.porta).contentType("application/json");
         final var tokenAtual = this.token;
-        return tokenAtual == null
-            ? requisicao
-            : requisicao.auth().oauth2(tokenAtual);
+        return tokenAtual == null ? requisicao : requisicao.auth().oauth2(tokenAtual);
     }
 
     public void receber(final Response respostaRecebida) {
