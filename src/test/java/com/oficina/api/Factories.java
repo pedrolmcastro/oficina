@@ -4,24 +4,23 @@ import com.oficina.api.comum.dominio.objetosdevalor.Id;
 import com.oficina.api.comum.dominio.objetosdevalor.Texto;
 import com.oficina.api.modulos.clientes.dominio.objetosdevalor.Documento;
 import com.oficina.api.modulos.clientes.dominio.objetosdevalor.Nome;
-import static com.oficina.api.Util.extrair;
 
 public final class Factories {
     private Factories() {}
 
     public static Documento documento(final String valor) {
-        return extrair(Documento.de(valor));
+        return Documento.de(valor).get();
     }
 
     public static Id id(final String valor) {
-        return extrair(Id.de(valor));
+        return Id.de(valor).get();
     }
 
     public static Nome nome(final String valor) {
-        return extrair(Nome.de(valor));
+        return Nome.de(valor).get();
     }
 
     public static Texto texto(final String valor) {
-        return extrair(Texto.de(valor));
+        return Texto.de(valor).get();
     }
 }

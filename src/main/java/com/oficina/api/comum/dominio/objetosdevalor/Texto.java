@@ -3,7 +3,7 @@ package com.oficina.api.comum.dominio.objetosdevalor;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.ibm.icu.text.Normalizer2;
 import com.ibm.icu.text.UnicodeSet;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 
 @CheckReturnValue
 public final class Texto implements Comparable<Texto> {
@@ -13,13 +13,13 @@ public final class Texto implements Comparable<Texto> {
         this.valor = valor;
     }
 
-    public static Resultado<Texto, Erro> de(final String valor) {
+    public static Either<Erro, Texto> de(final String valor) {
         if (Erro.Encoding.SURROGATES.containsSome(valor)) {
-            return new Resultado.Erro<>(new Erro.Encoding());
+            return Either.left(new Erro.Encoding());
         }
 
         if (!Erro.Normalizacao.NORMALIZADOR.isNormalized(valor)) {
-            return new Resultado.Erro<>(new Erro.Normalizacao());
+            return Either.left(new Erro.Normalizacao());
         }
 
         {
@@ -27,14 +27,14 @@ public final class Texto implements Comparable<Texto> {
                 .span(valor, UnicodeSet.SpanCondition.NOT_CONTAINED);
 
             if (indice < valor.length()) {
-                return new Resultado.Erro<>(new Erro.CodePointNaoAtribuido(valor.codePointAt(indice)));
+                return Either.left(new Erro.CodePointNaoAtribuido(valor.codePointAt(indice)));
             }
         }
 
-        return new Resultado.Ok<>(new Texto(valor));
+        return Either.right(new Texto(valor));
     }
 
-    public static Resultado<Texto, Erro> normalizar(final String valor) {
+    public static Either<Erro, Texto> normalizar(final String valor) {
         return de(Erro.Normalizacao.NORMALIZADOR.normalize(valor));
     }
 

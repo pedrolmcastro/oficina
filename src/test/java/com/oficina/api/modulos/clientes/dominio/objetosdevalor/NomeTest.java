@@ -2,8 +2,7 @@ package com.oficina.api.modulos.clientes.dominio.objetosdevalor;
 
 import com.oficina.api.Factories;
 import com.oficina.api.comum.dominio.objetosdevalor.Texto;
-import com.oficina.api.comum.util.Ou;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Nested;
@@ -26,7 +25,7 @@ public final class NomeTest {
         void deveAceitarValorValido(final String valor) {
             final var assertion = assertThat(Nome.de(valor))
                 .asInstanceOf(ok(Nome.class))
-                .extracting(resultado -> resultado.valor());
+                .extracting(resultado -> resultado.get());
             assertion.extracting(nome -> nome.valor()).isEqualTo(valor);
             assertion.extracting(nome -> nome.texto().valor()).isEqualTo(valor);
         }
@@ -36,7 +35,7 @@ public final class NomeTest {
         void deveRejeitarCodePointProibido(final int codePoint) {
             assertThat(Nome.de(texto(Character.toString(codePoint))))
                 .asInstanceOf(erro(Nome.Erro.CodePointProibido.class))
-                .extracting(resultado -> resultado.valor().codePoint())
+                .extracting(resultado -> resultado.getLeft().codePoint())
                 .isEqualTo(codePoint);
         }
 
@@ -45,7 +44,7 @@ public final class NomeTest {
         void deveRejeitarMuitoLongo(final int tamanho) {
             assertThat(Nome.de(texto("A".repeat(tamanho))))
                 .asInstanceOf(erro(Nome.Erro.MuitoLongo.class))
-                .extracting(resultado -> resultado.valor().tamanho())
+                .extracting(resultado -> resultado.getLeft().tamanho())
                 .isEqualTo(tamanho);
         }
 
@@ -53,17 +52,22 @@ public final class NomeTest {
         @ValueSource(strings = { "", "  ", "-", "😀", "‍" })
         void deveRejeitarSemConteudo(final String valor) {
             assertThat(Nome.de(texto(valor)))
-                .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(resultado -> resultado.valor())
+                .asInstanceOf(type(Either.Left.class))
+                .extracting(resultado -> resultado.getLeft())
                 .isInstanceOf(Nome.Erro.SemConteudo.class);
         }
 
         @Test
         void deveRejeitarTextoInvalido() {
             assertThat(Nome.de("é"))
-                .asInstanceOf(erro(Ou.Primeiro.class))
-                .extracting(resultado -> resultado.valor().valor())
+                .asInstanceOf(erro(Either.Left.class))
+                .extracting(resultado -> resultado.getLeft().getLeft())
                 .isInstanceOf(Texto.Erro.class);
+        }
+
+        @Test
+        void deveRejeitarNomeInvalido() {
+            assertThat(Nome.de("").getLeft().get()).isInstanceOf(Nome.Erro.SemConteudo.class);
         }
 
         private static Stream<String> validos() {

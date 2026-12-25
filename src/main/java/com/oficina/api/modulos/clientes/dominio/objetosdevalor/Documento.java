@@ -2,7 +2,7 @@ package com.oficina.api.modulos.clientes.dominio.objetosdevalor;
 
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.oficina.api.comum.util.Constantes;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 import java.util.stream.IntStream;
 import org.apache.commons.lang3.CharUtils;
 
@@ -14,11 +14,11 @@ public final class Documento implements Comparable<Documento> {
         this.valor = valor;
     }
 
-    public static Resultado<Documento, Erro> de(final String valor) {
+    public static Either<Erro, Documento> de(final String valor) {
         final var tamanho = valor.length();
 
         if (tamanho != Erro.Tamanho.CNPJ && tamanho != Erro.Tamanho.CPF) {
-            return new Resultado.Erro<>(new Erro.Tamanho(valor.length()));
+            return Either.left(new Erro.Tamanho(tamanho));
         }
 
         {
@@ -28,12 +28,12 @@ public final class Documento implements Comparable<Documento> {
                 .findFirst();
 
             if (invalido.isPresent()) {
-                return new Resultado.Erro<>(new Erro.CodePoint(invalido.getAsInt()));
+                return Either.left(new Erro.CodePoint(invalido.getAsInt()));
             }
         }
 
         if (valor.chars().distinct().count() == 1) {
-            return new Resultado.Erro<>(new Erro.DigitosIguais());
+            return Either.left(new Erro.DigitosIguais());
         }
 
         final int pesoMaximo = tamanho == Erro.Tamanho.CNPJ ? 9 : 11;
@@ -44,7 +44,7 @@ public final class Documento implements Comparable<Documento> {
             final var recebido = CharUtils.toIntValue(valor.charAt(indice));
 
             if (esperado != recebido) {
-                return new Resultado.Erro<>(new Erro.DigitoVerificador.Primeiro(esperado, recebido));
+                return Either.left(new Erro.DigitoVerificador.Primeiro(esperado, recebido));
             }
         }
 
@@ -54,11 +54,11 @@ public final class Documento implements Comparable<Documento> {
             final var recebido = CharUtils.toIntValue(valor.charAt(indice));
 
             if (esperado != recebido) {
-                return new Resultado.Erro<>(new Erro.DigitoVerificador.Segundo(esperado, recebido));
+                return Either.left(new Erro.DigitoVerificador.Segundo(esperado, recebido));
             }
         }
 
-        return new Resultado.Ok<>(new Documento(valor));
+        return Either.right(new Documento(valor));
     }
 
     @Override

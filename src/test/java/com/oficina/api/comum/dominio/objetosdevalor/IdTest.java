@@ -1,7 +1,7 @@
 package com.oficina.api.comum.dominio.objetosdevalor;
 
 import com.oficina.api.Factories;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -27,7 +27,7 @@ public final class IdTest {
             final var valor = UUID.ofEpochMillis(0);
             assertThat(Id.de(valor))
                 .asInstanceOf(ok(Id.class))
-                .extracting(resultado -> resultado.valor().valor())
+                .extracting(resultado -> resultado.get().valor())
                 .isEqualTo(valor);
         }
 
@@ -40,8 +40,8 @@ public final class IdTest {
             " 00000000-0000-7000-8000-000000000000" })
         void deveRejeitarFormatacaoInvalida(final String valor) {
             assertThat(Id.de(valor))
-                .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(resultado -> resultado.valor())
+                .asInstanceOf(type(Either.Left.class))
+                .extracting(resultado -> resultado.getLeft())
                 .isInstanceOf(Id.Erro.Formatacao.class);
         }
 
@@ -50,7 +50,7 @@ public final class IdTest {
         void deveRejeitarVarianteInvalida(final int variante) {
             assertThat(Id.de(new UUID(0x7000L, (long) variante << 61)))
                 .asInstanceOf(erro(Id.Erro.Variante.class))
-                .extracting(resultado -> resultado.valor().variante())
+                .extracting(resultado -> resultado.getLeft().variante())
                 .isEqualTo(variante);
         }
 
@@ -59,7 +59,7 @@ public final class IdTest {
         void deveRejeitarVersaoInvalida(final int versao) {
             assertThat(Id.de(new UUID((long) versao << 12, 0x8000000000000000L)))
                 .asInstanceOf(erro(Id.Erro.Versao.class))
-                .extracting(resultado -> resultado.valor().versao())
+                .extracting(resultado -> resultado.getLeft().versao())
                 .isEqualTo(versao);
         }
     }
@@ -134,7 +134,7 @@ public final class IdTest {
             final var valor = "00000000-0000-7000-8000-000000000000";
             assertThat(Id.de(valor))
                 .asInstanceOf(ok(Id.class))
-                .extracting(resultado -> resultado.valor())
+                .extracting(resultado -> resultado.get())
                 .hasToString(valor);
         }
     }

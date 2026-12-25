@@ -1,7 +1,6 @@
 package com.oficina.api;
 
-import com.oficina.api.comum.util.Ou;
-import com.oficina.api.comum.util.Resultado;
+import io.vavr.control.Either;
 import org.assertj.core.api.InstanceOfAssertFactory;
 import org.assertj.core.api.ObjectAssert;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,38 +9,18 @@ public final class InstanceOfAssertFactories {
     private InstanceOfAssertFactories() {}
 
     @SuppressWarnings(value = { "rawtypes", "unchecked" })
-    public static <E> InstanceOfAssertFactory<Resultado.Erro, ObjectAssert<Resultado.Erro<?, E>>> erro(
-        final Class<E> tipo
-    ) {
-        return new InstanceOfAssertFactory<>(Resultado.Erro.class, erro -> {
-            assertThat(erro.valor()).isInstanceOf(tipo);
-            return assertThat(erro);
+    public static <E> InstanceOfAssertFactory<Either.Left, ObjectAssert<Either.Left<E, ?>>> erro(final Class<E> tipo) {
+        return new InstanceOfAssertFactory<>(Either.Left.class, erro -> {
+            assertThat(erro.getLeft()).isInstanceOf(tipo);
+            return new ObjectAssert<>(erro);
         });
     }
 
     @SuppressWarnings(value = { "rawtypes", "unchecked" })
-    public static <T> InstanceOfAssertFactory<Resultado.Ok, ObjectAssert<Resultado.Ok<T, ?>>> ok(final Class<T> tipo) {
-        return new InstanceOfAssertFactory<>(Resultado.Ok.class, ok -> {
-            assertThat(ok.valor()).isInstanceOf(tipo);
-            return assertThat(ok);
-        });
-    }
-
-    @SuppressWarnings(value = { "rawtypes", "unchecked" })
-    public static <T> InstanceOfAssertFactory<Ou.Primeiro, ObjectAssert<Ou.Primeiro<T, ?>>> primeiro(
-        final Class<T> tipo
-    ) {
-        return new InstanceOfAssertFactory<>(Ou.Primeiro.class, primeiro -> {
-            assertThat(primeiro.valor()).isInstanceOf(tipo);
-            return assertThat(primeiro);
-        });
-    }
-
-    @SuppressWarnings(value = { "rawtypes", "unchecked" })
-    public static <U> InstanceOfAssertFactory<Ou.Segundo, ObjectAssert<Ou.Segundo<?, U>>> segundo(final Class<U> tipo) {
-        return new InstanceOfAssertFactory<>(Ou.Segundo.class, segundo -> {
-            assertThat(segundo.valor()).isInstanceOf(tipo);
-            return assertThat(segundo);
+    public static <T> InstanceOfAssertFactory<Either.Right, ObjectAssert<Either.Right<?, T>>> ok(final Class<T> tipo) {
+        return new InstanceOfAssertFactory<>(Either.Right.class, ok -> {
+            assertThat(ok.get()).isInstanceOf(tipo);
+            return new ObjectAssert<>(ok);
         });
     }
 }
