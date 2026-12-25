@@ -87,9 +87,7 @@ public class ControladorVeiculos {
         @RequestParam(required = false) final @Nullable UUID after,
         @RequestParam(defaultValue = "25") @Schema(minimum = "1", maximum = "25") final int first
     ) {
-        final var filtroPlaca = placa == null
-            ? null
-            : new Placa(placa);
+        final var filtroPlaca = placa == null ? null : new Placa(placa);
         return RespostasHttp
             .ok(
                 RespostaLista
@@ -118,18 +116,10 @@ public class ControladorVeiculos {
         final var veiculo = this.servico
             .atualizar(
                 id,
-                modelo == null
-                    ? null
-                    : new Modelo(new TextoNormalizado(modelo)),
-                marca == null
-                    ? null
-                    : new Marca(new TextoNormalizado(marca)),
-                placa == null
-                    ? null
-                    : new Placa(placa),
-                ano == null
-                    ? null
-                    : new Ano(ano),
+                modelo == null ? null : new Modelo(new TextoNormalizado(modelo)),
+                marca == null ? null : new Marca(new TextoNormalizado(marca)),
+                placa == null ? null : new Placa(placa),
+                ano == null ? null : new Ano(ano),
                 atualizacao.clienteId()
             );
         return RespostasHttp.ok(RespostaVeiculo.de(veiculo));

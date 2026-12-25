@@ -72,16 +72,10 @@ class ServicoVeiculosTest {
         final var atualizado = this.servico
             .atualizar(
                 veiculo.id(),
-                modelo == null
-                    ? null
-                    : new Modelo(new TextoNormalizado(modelo)),
-                marca == null
-                    ? null
-                    : new Marca(new TextoNormalizado(marca)),
+                modelo == null ? null : new Modelo(new TextoNormalizado(modelo)),
+                marca == null ? null : new Marca(new TextoNormalizado(marca)),
                 placa,
-                ano == null
-                    ? null
-                    : new Ano(ano),
+                ano == null ? null : new Ano(ano),
                 null
             );
 

@@ -104,15 +104,9 @@ public class ControladorClientes {
         final var cliente = this.servico
             .atualizar(
                 id,
-                nome == null
-                    ? null
-                    : new Nome(new TextoNormalizado(nome)),
-                email == null
-                    ? null
-                    : new Email(email),
-                documento == null
-                    ? null
-                    : Documento.de(documento)
+                nome == null ? null : new Nome(new TextoNormalizado(nome)),
+                email == null ? null : new Email(email),
+                documento == null ? null : Documento.de(documento)
             );
         return RespostasHttp.ok(RespostaCliente.de(cliente));
     }

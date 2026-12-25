@@ -91,12 +91,8 @@ public class ControladorInsumos {
         final var insumo = this.servico
             .atualizar(
                 id,
-                nome == null
-                    ? null
-                    : new Nome(new TextoNormalizado(nome)),
-                precoVenda == null
-                    ? null
-                    : new PrecoVenda(new Preco(precoVenda))
+                nome == null ? null : new Nome(new TextoNormalizado(nome)),
+                precoVenda == null ? null : new PrecoVenda(new Preco(precoVenda))
             );
         return RespostasHttp.ok(RespostaInsumo.de(insumo));
     }

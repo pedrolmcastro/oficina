@@ -31,9 +31,7 @@ public class NotificacoesOrdensServico {
     @TransactionalEventListener
     public void enviar(final EmailOrdemServico evento) {
         final var base = this.urlBase + "/cliente/" + evento.token();
-        final var corpo = evento.decisao()
-            ? (base + "/aprovacao\n" + base + "/rejeicao")
-            : (base + "/status");
+        final var corpo = evento.decisao() ? (base + "/aprovacao\n" + base + "/rejeicao") : (base + "/status");
         this.envio.enviar(evento.ordemId(), evento.destinatario(), corpo);
     }
 }

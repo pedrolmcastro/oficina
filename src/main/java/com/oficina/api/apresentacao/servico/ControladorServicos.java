@@ -91,12 +91,8 @@ public class ControladorServicos {
         final var atualizado = this.servico
             .atualizar(
                 id,
-                nome == null
-                    ? null
-                    : new Nome(new TextoNormalizado(nome)),
-                precoVenda == null
-                    ? null
-                    : new PrecoVenda(new Preco(precoVenda)),
+                nome == null ? null : new Nome(new TextoNormalizado(nome)),
+                precoVenda == null ? null : new PrecoVenda(new Preco(precoVenda)),
                 atualizacao.requerDiagnostico()
             );
         return RespostasHttp.ok(RespostaServico.de(atualizado));

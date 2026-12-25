@@ -315,9 +315,7 @@ public class OrdensServicoSteps {
 
     private void validarCamposOrdem(final Map<@Nullable String, @Nullable String> esperado) {
         final var json = this.http.resposta().jsonPath();
-        final var prefixo = json.getMap("").containsKey("ordemServico")
-            ? "ordemServico."
-            : "";
+        final var prefixo = json.getMap("").containsKey("ordemServico") ? "ordemServico." : "";
         for (final var campo : List.of("status", "resultado")) {
             if (esperado.containsKey(campo)) {
                 assertThat(json.getString(prefixo + campo)).isEqualTo(esperado.get(campo));
@@ -505,9 +503,7 @@ public class OrdensServicoSteps {
 
     @When("tento criar OS com referência {string}")
     public void criarInvalida(final String tipo) {
-        final var veiculo = "veículo inexistente".equals(tipo)
-            ? UUID.randomUUID()
-            : this.veiculoId;
+        final var veiculo = "veículo inexistente".equals(tipo) ? UUID.randomUUID() : this.veiculoId;
         final var servicos = switch (tipo) {
             case "serviço inexistente" -> List.of(UUID.randomUUID());
             case "serviço repetido" -> List.of(this.servicoIds.getFirst(), this.servicoIds.getFirst());
@@ -579,9 +575,8 @@ public class OrdensServicoSteps {
             assertThat(insumosNecessarios)
                 .filteredOn(insumoNecessario -> insumoNecessario.nome().equals(esperado.get("nome")))
                 .filteredOn(
-                    insumoNecessario -> (insumoNecessario.servicoContratadoId() == null
-                        ? "avulso"
-                        : "obrigatório").equals(esperado.get("origem"))
+                    insumoNecessario -> (insumoNecessario.servicoContratadoId() == null ? "avulso" : "obrigatório")
+                        .equals(esperado.get("origem"))
                 )
                 .singleElement()
                 .satisfies(insumoNecessario -> {
@@ -851,9 +846,7 @@ public class OrdensServicoSteps {
     private UUID insumoNecessario(final String origem) {
         return Objects
             .requireNonNull(
-                "avulso".equals(origem)
-                    ? this.avulsoId
-                    : acesso().ordemServico().insumosNecessarios().getFirst().id()
+                "avulso".equals(origem) ? this.avulsoId : acesso().ordemServico().insumosNecessarios().getFirst().id()
             );
     }
 }

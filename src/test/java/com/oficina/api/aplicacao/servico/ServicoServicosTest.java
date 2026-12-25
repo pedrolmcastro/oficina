@@ -56,12 +56,8 @@ class ServicoServicosTest {
         final var atualizado = this.servico
             .atualizar(
                 existente.id(),
-                nome == null
-                    ? null
-                    : new Nome(new TextoNormalizado(nome)),
-                preco == null
-                    ? null
-                    : new PrecoVenda(new Preco(preco)),
+                nome == null ? null : new Nome(new TextoNormalizado(nome)),
+                preco == null ? null : new PrecoVenda(new Preco(preco)),
                 null
             );
         assertThat(atualizado.id()).isEqualTo(existente.id());
