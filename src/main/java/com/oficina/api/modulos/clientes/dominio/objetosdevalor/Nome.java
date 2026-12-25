@@ -3,6 +3,7 @@ package com.oficina.api.modulos.clientes.dominio.objetosdevalor;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.ibm.icu.text.UnicodeSet;
 import com.oficina.api.comum.dominio.objetosdevalor.Texto;
+import com.oficina.api.comum.util.Constantes;
 import com.oficina.api.comum.util.Ou;
 import com.oficina.api.comum.util.Resultado;
 
@@ -61,7 +62,7 @@ public final class Nome implements Comparable<Nome> {
 
     @Override
     public String toString() {
-        return "*";
+        return Constantes.CENSURADO;
     }
 
     public Texto texto() {
