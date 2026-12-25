@@ -25,7 +25,10 @@ public final class IdTest {
         @Test
         void deveAceitarValorValido() {
             final var valor = UUID.ofEpochMillis(0);
-            assertThat(Id.de(valor)).asInstanceOf(ok(Id.class)).extracting(id -> id.valor().valor()).isEqualTo(valor);
+            assertThat(Id.de(valor))
+                .asInstanceOf(ok(Id.class))
+                .extracting(resultado -> resultado.valor().valor())
+                .isEqualTo(valor);
         }
 
         @ParameterizedTest
@@ -38,7 +41,7 @@ public final class IdTest {
         void deveRejeitarFormatacaoInvalida(final String valor) {
             assertThat(Id.de(valor))
                 .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(erro -> erro.valor())
+                .extracting(resultado -> resultado.valor())
                 .isInstanceOf(Id.Erro.Formatacao.class);
         }
 
@@ -47,7 +50,7 @@ public final class IdTest {
         void deveRejeitarVarianteInvalida(final int variante) {
             assertThat(Id.de(new UUID(0x7000L, (long) variante << 61)))
                 .asInstanceOf(erro(Id.Erro.Variante.class))
-                .extracting(erro -> erro.valor().variante())
+                .extracting(resultado -> resultado.valor().variante())
                 .isEqualTo(variante);
         }
 
@@ -56,7 +59,7 @@ public final class IdTest {
         void deveRejeitarVersaoInvalida(final int versao) {
             assertThat(Id.de(new UUID((long) versao << 12, 0x8000000000000000L)))
                 .asInstanceOf(erro(Id.Erro.Versao.class))
-                .extracting(erro -> erro.valor().versao())
+                .extracting(resultado -> resultado.valor().versao())
                 .isEqualTo(versao);
         }
     }
@@ -105,13 +108,6 @@ public final class IdTest {
             final var rhs = id(valor);
             assertThat(lhs).isEqualTo(rhs).hasSameHashCodeAs(rhs).isNotSameAs(rhs);
         }
-
-        @Test
-        void deveSerIgualSeuClone() {
-            final var id = id("00000000-0000-7000-8000-000000000000");
-            final var clone = new Id(id);
-            assertThat(id).isEqualTo(clone).hasSameHashCodeAs(clone).isNotSameAs(clone);
-        }
     }
 
     @Nested
@@ -136,7 +132,10 @@ public final class IdTest {
         @Test
         void deveExporValor() {
             final var valor = "00000000-0000-7000-8000-000000000000";
-            assertThat(Id.de(valor)).asInstanceOf(ok(Id.class)).extracting(id -> id.valor()).hasToString(valor);
+            assertThat(Id.de(valor))
+                .asInstanceOf(ok(Id.class))
+                .extracting(resultado -> resultado.valor())
+                .hasToString(valor);
         }
     }
 }

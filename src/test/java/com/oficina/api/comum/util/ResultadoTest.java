@@ -19,7 +19,7 @@ public final class ResultadoTest {
             final Function<Object, Resultado<Object, Boolean>> transformacao = mock();
             assertThat(new Resultado.Erro<>(1).encadear(transformacao))
                 .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(erro -> erro.valor())
+                .extracting(resultado -> resultado.valor())
                 .isInstanceOf(Ou.Primeiro.class);
             verify(transformacao, never()).apply(any());
         }
@@ -28,7 +28,7 @@ public final class ResultadoTest {
         void deveRejeitarSegundoErro() {
             assertThat(new Resultado.Ok<>(0).encadear(_ -> new Resultado.Erro<>(1)))
                 .asInstanceOf(type(Resultado.Erro.class))
-                .extracting(erro -> erro.valor())
+                .extracting(resultado -> resultado.valor())
                 .isInstanceOf(Ou.Segundo.class);
         }
 
@@ -36,7 +36,7 @@ public final class ResultadoTest {
         void deveTransformarOk() {
             assertThat(new Resultado.Ok<>(0).encadear(valor -> new Resultado.Ok<>(valor + 1)))
                 .asInstanceOf(ok(Integer.class))
-                .extracting(ok -> ok.valor())
+                .extracting(resultado -> resultado.valor())
                 .isEqualTo(1);
         }
     }

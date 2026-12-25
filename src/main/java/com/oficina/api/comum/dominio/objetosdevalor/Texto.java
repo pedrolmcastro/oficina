@@ -7,13 +7,7 @@ import com.oficina.api.comum.util.Resultado;
 
 @CheckReturnValue
 public final class Texto implements Comparable<Texto> {
-    private static final UnicodeSet NAO_ATRIBUIDOS = new UnicodeSet("[:Unassigned:]").freeze();
-
     private final String valor;
-
-    public Texto(final Texto outro) {
-        this(outro.valor);
-    }
 
     private Texto(final String valor) {
         this.valor = valor;
@@ -29,7 +23,8 @@ public final class Texto implements Comparable<Texto> {
         }
 
         {
-            final var indice = NAO_ATRIBUIDOS.span(valor, UnicodeSet.SpanCondition.NOT_CONTAINED);
+            final var indice = Erro.CodePointNaoAtribuido.NAO_ATRIBUIDOS
+                .span(valor, UnicodeSet.SpanCondition.NOT_CONTAINED);
 
             if (indice < valor.length()) {
                 return new Resultado.Erro<>(new Erro.CodePointNaoAtribuido(valor.codePointAt(indice)));
@@ -72,7 +67,9 @@ public final class Texto implements Comparable<Texto> {
     }
 
     public static sealed interface Erro {
-        public static record CodePointNaoAtribuido(int codePoint) implements Erro {}
+        public static record CodePointNaoAtribuido(int codePoint) implements Erro {
+            private static final UnicodeSet NAO_ATRIBUIDOS = new UnicodeSet("[:Cn:]").freeze();
+        }
 
         public static record Encoding() implements Erro {
             private static final UnicodeSet SURROGATES = new UnicodeSet("[:Cs:]").freeze();
