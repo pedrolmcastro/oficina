@@ -1,7 +1,7 @@
-package com.oficina.api.comum.adaptadores.saida;
+package com.oficina.api.comum.adaptadores.gateways;
 
 import com.google.errorprone.annotations.CheckReturnValue;
-import com.oficina.api.comum.aplicacao.portas.saida.Telemetria;
+import com.oficina.api.comum.aplicacao.gateways.Telemetria;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.vavr.control.Either;

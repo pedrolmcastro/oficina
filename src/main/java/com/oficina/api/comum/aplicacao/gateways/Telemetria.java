@@ -1,4 +1,4 @@
-package com.oficina.api.comum.aplicacao.portas.saida;
+package com.oficina.api.comum.aplicacao.gateways;
 
 import com.google.errorprone.annotations.CheckReturnValue;
 import io.vavr.control.Either;
