@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
+    <Match>
+        <Class name="~com\.oficina\.jooq\..*"/>
+    </Match>
     <!-- Dependências gerenciadas pelo Spring devem manter as referências compartilhadas:
          EntityManager resolve a sessão da transação; ObservationRegistry reúne as observações.
          Repositórios e serviços injetados também são colaboradores compartilhados, sem cópia defensiva. -->
