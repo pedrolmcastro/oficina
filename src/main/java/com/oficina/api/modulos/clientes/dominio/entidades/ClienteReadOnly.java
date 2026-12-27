@@ -5,7 +5,7 @@ import com.oficina.api.modulos.clientes.dominio.objetosdevalor.Documento;
 import com.oficina.api.modulos.clientes.dominio.objetosdevalor.EnderecoEmail;
 import com.oficina.api.modulos.clientes.dominio.objetosdevalor.Nome;
 
-public interface ClienteReadOnly extends EntidadeReadOnly {
+public sealed interface ClienteReadOnly extends EntidadeReadOnly permits Cliente {
     public abstract Documento documento();
 
     public abstract EnderecoEmail enderecoEmail();
