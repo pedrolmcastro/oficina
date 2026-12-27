@@ -130,6 +130,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'io.micrometer:micrometer-observation-test'
+    testCompileOnly 'com.github.spotbugs:spotbugs-annotations:4.10.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     bddImplementation platform('io.cucumber:cucumber-bom:8.0.4')
     bddImplementation 'io.cucumber:cucumber-spring'
