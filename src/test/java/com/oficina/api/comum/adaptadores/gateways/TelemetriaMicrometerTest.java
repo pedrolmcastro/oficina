@@ -1,6 +1,6 @@
-package com.oficina.api.comum.adaptadores.saida;
+package com.oficina.api.comum.adaptadores.gateways;
 
-import com.oficina.api.comum.aplicacao.portas.saida.Telemetria;
+import com.oficina.api.comum.aplicacao.gateways.Telemetria;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.micrometer.observation.tck.TestObservationRegistry;
 import io.micrometer.observation.tck.TestObservationRegistryAssert;
