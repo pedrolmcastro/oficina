@@ -2,6 +2,17 @@ import com.github.spotbugs.snom.Confidence
 import com.github.spotbugs.snom.Effort
 import com.github.spotbugs.snom.SpotBugsTask
 
+buildscript {
+    repositories { mavenCentral() }
+    dependencies {
+        classpath platform('org.springframework.boot:spring-boot-dependencies:4.1.2')
+        classpath 'org.flywaydb:flyway-core'
+        classpath 'org.flywaydb:flyway-database-postgresql'
+        classpath 'org.postgresql:postgresql'
+        classpath 'org.testcontainers:testcontainers-postgresql'
+    }
+}
+
 plugins {
     id 'checkstyle'
     id 'eclipse'
@@ -12,6 +23,7 @@ plugins {
     id 'java'
     id 'net.ltgt.errorprone' version '5.2.0'
     id 'org.sonarqube' version '7.5.0.8588'
+    id 'org.jooq.jooq-codegen-gradle' version '3.21.10'
     id 'org.springframework.boot' version '4.1.2'
 }
 
@@ -20,6 +32,7 @@ version = '0.0.1-SNAPSHOT'
 
 // CVE-2026-104721: keep logback-classic and logback-core on the patched release
 ext['logback.version'] = '1.6.6'
+ext['jooq.version'] = '3.21.10'
 
 java {
     toolchain {
@@ -80,6 +93,7 @@ checkstyle {
 
 spotless {
     java {
+        target 'src/**/*.java'
         eclipse().configFile('config/formatter/java-formatter.xml')
     }
 }
@@ -118,7 +132,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-jooq'
     implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    jooqCodegen 'org.postgresql:postgresql'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
@@ -142,6 +158,62 @@ dependencies {
     integrationTestImplementation 'io.rest-assured:rest-assured:6.3.0'
     integrationTestImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 }
+
+def generatedJooq = layout.buildDirectory.dir('generated-sources/jooq')
+
+jooq {
+    configuration {
+        jdbc {
+            driver = 'org.postgresql.Driver'
+            user = 'postgres'
+            password = 'postgres'
+        }
+        generator {
+            database {
+                name = 'org.jooq.meta.postgres.PostgresDatabase'
+                inputSchema = 'oficina'
+            }
+            target {
+                packageName = 'com.oficina.jooq'
+                directory = generatedJooq.get().asFile.absolutePath
+            }
+        }
+    }
+}
+
+def codegenDatabase = [container: null]
+tasks.register('stopJooqDatabase') {
+    doLast { codegenDatabase.container?.stop() }
+}
+
+tasks.named('jooqCodegen') {
+    inputs.files(fileTree('src/main/resources/db/migration') { include '**/*.sql' })
+    doFirst {
+        def url = 'jdbc:postgresql://localhost:5432/postgres'
+        if (!System.getenv('JOOQ_BUILD_DATABASE')) {
+            def container = new org.testcontainers.postgresql.PostgreSQLContainer('postgres:18.6')
+                .withUsername('postgres').withPassword('postgres')
+            codegenDatabase.container = container
+            container.start()
+            url = container.jdbcUrl
+        }
+        org.flywaydb.core.Flyway.configure()
+            .dataSource(url, 'postgres', 'postgres')
+            .locations('filesystem:' + file('src/main/resources/db/migration').absolutePath)
+            .load().migrate()
+        jooq.configuration {
+            jdbc {
+                delegate.url = url
+            }
+        }
+    }
+    finalizedBy tasks.named('stopJooqDatabase')
+}
+
+sourceSets.main.java.srcDir(generatedJooq)
+tasks.named('compileJava') { dependsOn tasks.named('jooqCodegen') }
+tasks.named('checkstyleMain') { exclude 'com/oficina/jooq/**' }
+
 
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add('-Werror')
@@ -203,6 +275,7 @@ tasks.named('sonar') {
 
 tasks.named('jacocoTestReport', JacocoReport) {
     description = 'Generates combined coverage reports for unit, integration and BDD tests.'
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.asFileTree.matching { exclude 'com/oficina/jooq/**' })
     dependsOn tasks.named('test'), tasks.named('integrationTest'), tasks.named('bdd')
     executionData tasks.named('test').get(), tasks.named('integrationTest').get(), tasks.named('bdd').get()
 
@@ -213,6 +286,7 @@ tasks.named('jacocoTestReport', JacocoReport) {
 }
 
 tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.asFileTree.matching { exclude 'com/oficina/jooq/**' })
     dependsOn tasks.named('jacocoTestReport')
     executionData tasks.named('test').get(), tasks.named('integrationTest').get(), tasks.named('bdd').get()
     violationRules {
