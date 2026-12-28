@@ -120,6 +120,7 @@ sonar {
 }
 
 dependencies {
+    implementation 'com.google.guava:guava:33.7.2-jre'
     errorprone 'com.google.errorprone:error_prone_core:2.51.0'
     errorprone 'com.uber.nullaway:nullaway:0.14.3'
     implementation 'org.jspecify:jspecify:1.0.0'
