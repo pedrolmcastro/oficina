@@ -1,10 +1,10 @@
 package com.oficina.api;
 
-import com.oficina.api.comum.dominio.objetosdevalor.Id;
-import com.oficina.api.comum.dominio.objetosdevalor.Texto;
-import com.oficina.api.modulos.clientes.dominio.objetosdevalor.Documento;
-import com.oficina.api.modulos.clientes.dominio.objetosdevalor.EnderecoEmail;
-import com.oficina.api.modulos.clientes.dominio.objetosdevalor.Nome;
+import com.oficina.api.modules.clientes.domain.valueobjects.Documento;
+import com.oficina.api.modules.clientes.domain.valueobjects.EnderecoEmail;
+import com.oficina.api.modules.clientes.domain.valueobjects.Nome;
+import com.oficina.api.shared.domain.valueobjects.Id;
+import com.oficina.api.shared.domain.valueobjects.Texto;
 
 public final class Factories {
     private Factories() {}
